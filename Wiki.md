@@ -12,11 +12,11 @@ int potentiometerPin = A3;  //potenciômetro da velocidade
 Os sinais de saída que são enviados para a outra placa que controla os motores, são seis (três para cada lado do robô). Cada motor necessita de uma frequência de **PWM**, um **sinal lógico** e uma **frequência modular** (FM).
 * **PWM**: deve variar o _duty cycle_ entre 0% e 50%, mantendo a frequência fixa. A lógica para calcular cada PWM funciona na forma representada abaixo:
 
-########## IMAGEM PWMS RODAS ##########
+![](https://raw.githubusercontent.com/lucaslongaray/arduino-pioneer3at/master/pwm.png)
 
 * **Sinal lógico**: é definido em LOW ou HIGH para alterar a direção em que as rodas giram. A lógica para definição do estado do sinal funciona da seguinte forma:
 
-########## IMAGEM LOGIC ###########
+![](https://raw.githubusercontent.com/lucaslongaray/arduino-pioneer3at/master/logic.png)
 
 * **FM**: pode ser entendido como um PWM de _duty cycle_ de 50%, porém a frequência varia de acordo com o outro sinal PWM. De forma mais simples, é uma onda quadrada em que a sua frequência varia. Conforme o PWM varia de **0% à 50%**, esta frequência varia de **0 à 20KHz**. Quando o PWM é 0%, esta frequência é 0 Hz. Quando o PWM é 50%, esta frequência é 20 KHz.
 
