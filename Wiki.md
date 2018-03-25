@@ -10,6 +10,9 @@ int potentiometerPin = A3;  //potenciômetro da velocidade
 ```
 
 Os sinais de saída que são enviados para a outra placa que controla os motores, são seis (três para cada lado do robô). Cada motor necessita de uma frequência de **PWM**, um **sinal lógico** e uma **frequência modular** (FM).
+
+Os gráficos abaixo representam a área de movimentação do joystick.
+
 * **PWM**: deve variar o _duty cycle_ entre 0% e 50%, mantendo a frequência fixa. A lógica para calcular cada PWM funciona na forma representada abaixo:
 
 ![](https://raw.githubusercontent.com/lucaslongaray/arduino-pioneer3at/master/pwm.png)
@@ -40,4 +43,31 @@ const byte freq8_pin = 10;   //Frequência direita
 
 Resumindo... O cálculo dos PWM's, sinais lógicos e FM's de cada motor, são calculados levando em consideração a posição do joystick e o potenciômetro.
 
-..... em construção .....
+Primeiramente, é feito a leitura dos dois potenciômetros da palanca do joystick (um varia na horizontal e outro na vertical) e do potenciômetro da velocidade.
+
+```
+joystick_x = analogRead(joystick_xPin);
+joystick_y = analogRead(joystick_yPin);
+potentiometer = analogRead(potentiometerPin);
+```
+Estas leituras são mapeadas para valores mais trabalháveis.
+```
+//Leitura de 0 à 1023 (0V à 5V) é mapeado entre -1 e 1
+joystick_x = map(joystick_x, 0, 1023, -1000, 1000); //Função map() só trabalha com valores inteiros
+joystick_y = map(joystick_y, 0, 1023, -1000, 1000);
+joystick_x = joystick_x/1000;
+joystick_y = joystick_y/1000;
+
+//Leitura de 0 à 1023 é mapeado entre 0.05 e 1
+potentiometer = 0.05 + (potentiometer/1023) * 0.95;
+```
+
+Após, é feito o cálculo do ângulo do joystick e o comprometimento do joystick neste ângulo. Por exemplo, se o joystick estiver para a frente, também é verificado o quão pra frente ele está.
+```
+joy_angle = atan2(joystick_y, joystick_x);
+joy_intensity = sqrt(pow(joystick_x, 2) + pow(joystick_y, 2));
+```
+
+A lógica no cálculo dos PWMs e dos sinais lógicos de cada motor, é feito nas funções `left_logic` e `right_logic`. Onde é analisado o ângulo do joystick para gerar o PWM, e o `joy_intensity` reduz (ou não) o PWM calculado. O PWM é gerado de acordo o gráfico apresentado anteriormente.
+
+A frequência modular é atribuída valor máximo (20 KHZ) se o PWM for 50% e 0Hz se o PWM calculado for 0.
